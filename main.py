@@ -1,3 +1,4 @@
+
 # main.py
 import streamlit as st
 from dataclasses import dataclass, field
@@ -10,6 +11,12 @@ import csv
 from collections import deque, defaultdict
 import time
 import hashlib
+
+col_logo, col_title = st.columns([1,4])
+with col_logo:
+    st.image("Logo2.png", width=200)
+with col_title:
+    st.markdown("<h1 style='margin-top: 18px;'>MiniJira</h1>", unsafe_allow_html=True)
 
 # ------------------------------
 # Messaging Backend (integrated from friend's file, simplified)
@@ -190,7 +197,7 @@ class TaskManagerHeap:
 # ------------------------------
 
 st.set_page_config(page_title="MiniJira", layout="wide")
-st.title("MiniJira")
+# st.title("MiniJira")
 
 # Session initialization
 if "profiles" not in st.session_state:
