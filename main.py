@@ -12,6 +12,28 @@ from collections import deque, defaultdict
 import time
 import hashlib
 
+import base64
+
+def add_bg(image_file):
+    with open(image_file, "rb") as f:
+        encoded = base64.b64encode(f.read()).decode()
+    
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image: url("data:image/png;base64,{encoded}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+add_bg("grey.png")   # or .jpg
+
+
 col_logo, col_title = st.columns([1,4])
 with col_logo:
     st.image("Logo2.png", width=200)
@@ -271,6 +293,7 @@ def generate_csv_report(project: ProjectObj) -> bytes:
 
 menu = st.sidebar.radio("Navigate", ["Home", "Register", "Login", "Projects", "Messaging", "Admin Panel", "Logout"])
 
+
 # -- Register
 if menu == "Register":
     st.header("Create Account / Register")
@@ -501,14 +524,22 @@ elif menu == "Admin Panel":
         st.divider()
         st.subheader("All Users")
         users = st.session_state.backend.get_all_users()
+
         for u in users:
             st.write(f"- {u.avatar} {u.username} ({u.role}) — {u.email}")
+
+            # Admin should NOT be allowed to delete himself
+            if u.user_id == st.session_state.current_user.user_id:
+                st.warning("You cannot remove yourself, as you are the Admin!.")
+                continue
+
+            # Other users can be removed normally
             if st.button(f"Remove {u.username}", key=f"rm_{u.user_id}"):
-                # CAREFUL: naive deletion (does not remove related tasks); demo only
                 st.session_state.backend.users.pop(u.user_id, None)
                 st.session_state.backend.username_index.pop(u.username, None)
-                st.success("Removed user from backend.")
+                st.success(f"Removed {u.username}.")
                 st.rerun()
+
 
 # ------------------------------
 # Messaging page (UPDATED — safe rerun implementation)
